@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compte à rebours - 24 juin 2028</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #e0e0e0;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #00d4ff;
+        }
+        
+        .target-date {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            color: #a0a0a0;
+        }
+        
+        .countdown-display {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 2rem 0;
+            color: #ff6b6b;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .countdown-hidden {
+            display: none;
+        }
+        
+        .controls {
+            margin-top: 2rem;
+        }
+        
+        button {
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: #00d4ff;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+        }
+        
+        button:hover {
+            background: #00a8cc;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 212, 255, 0.5);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        
+        .stop-button {
+            background: #ff4757;
+            margin-left: 15px;
+        }
+        
+        .stop-button:hover {
+            background: #cc0000;
+        }
+        
+        .message {
+            margin-top: 1.5rem;
+            font-size: 1.2rem;
+            min-height: 2rem;
+        }
+        
+        .success {
+            color: #2ed573;
+        }
+        
+        .error {
+            color: #ff4757;
+        }
+    </style>
+</head>
+<body>
+    <h1>⏳ Compte à rebours</h1>
+    <p class="target-date">Jusqu'au {{ date_cible }}</p>
+    
+    <div class="countdown-display countdown-hidden" id="countdown">
+        00 jours, 00h 00m 00s
+    </div>
+    
+    <div class="controls">
+        <button id="startBtn">Démarrer</button>
+        <button id="stopBtn" class="stop-button" disabled>Arrêter</button>
+    </div>
+    
+    <p class="message" id="message"></p>
+
+    <script>
+        // Date cible : 24 juin 2028 à 14h00 (UTC)
+        const targetDate = new Date('2028-06-24T14:00:00Z');
+        
+        // Variables pour gérer le compte à rebours
+        let countdownInterval = null;
+        let isRunning = false;
+        
+        // Éléments DOM
+        const countdownDisplay = document.getElementById('countdown');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const messageEl = document.getElementById('message');
+        
+        // Fonction pour formater le temps restant
+        function formatTimeRemaining(milliseconds) {
+            if (milliseconds <= 0) {
+                return "⏰ C'est l'heure !";
+            }
+            
+            const seconds = Math.floor(milliseconds / 1000);
+            const days = Math.floor(seconds / (24 * 60 * 60));
+            const hours = Math.floor((seconds % (24 * 60 * 60)) / (60 * 60));
+            const minutes = Math.floor((seconds % (60 * 60)) / 60);
+            const secs = seconds % 60;
+            
+            return `${days} jours, ${hours.toString().padStart(2, '0')}h ${minutes.toString().padStart(2, '0')}m ${secs.toString().padStart(2, '0')}s`;
+        }
+        
+        // Fonction pour mettre à jour le compte à rebours
+        function updateCountdown() {
+            const now = new Date();
+            const timeRemaining = targetDate - now;
+            
+            countdownDisplay.textContent = formatTimeRemaining(timeRemaining);
+            
+            // Si le compte à rebours est terminé
+            if (timeRemaining <= 0) {
+                stopCountdown();
+                messageEl.textContent = "Le compte à rebours est terminé !";
+                messageEl.className = "message success";
+            }
+        }
+        
+        // Fonction pour démarrer le compte à rebours
+        function startCountdown() {
+            if (isRunning) return;
+            
+            isRunning = true;
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            countdownDisplay.classList.remove('countdown-hidden');
+            messageEl.textContent = "";
+            messageEl.className = "message";
+            
+            // Mettre à jour immédiatement
+            updateCountdown();
+            
+            // Mettre à jour toutes les secondes
+            countdownInterval = setInterval(updateCountdown, 1000);
+        }
+        
+        // Fonction pour arrêter le compte à rebours
+        function stopCountdown() {
+            if (!isRunning) return;
+            
+            isRunning = false;
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+        }
+        
+        // Événements des boutons
+        startBtn.addEventListener('click', startCountdown);
+        stopBtn.addEventListener('click', stopCountdown);
+        
+        // Vérifier si la date cible est déjà passée au chargement
+        window.addEventListener('load', function() {
+            const now = new Date();
+            if (targetDate <= now) {
+                countdownDisplay.textContent = "⏰ C'est l'heure !";
+                countdownDisplay.classList.remove('countdown-hidden');
+                startBtn.disabled = true;
+                messageEl.textContent = "La date cible est déjà passée.";
+                messageEl.className = "message error";
+            }
+        });
+    </script>
+</body>
+</html>
