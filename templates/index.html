@@ -13,32 +13,108 @@
             align-items: center;
             height: 100vh;
             margin: 0;
-            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            background: linear-gradient(135deg, #0a0a1a, #16213e);
             color: #e0e0e0;
             text-align: center;
+            overflow: hidden;
         }
         
         h1 {
             font-size: 2.5rem;
-            margin-bottom: 1rem;
+            margin-bottom: 0.5rem;
             color: #00d4ff;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
         }
         
         .target-date {
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             margin-bottom: 2rem;
             color: #a0a0a0;
         }
         
-        .countdown-display {
-            font-size: 3rem;
-            font-weight: bold;
+        .digital-display-container {
             margin: 2rem 0;
-            color: #ff6b6b;
-            min-height: 100px;
             display: flex;
             align-items: center;
             justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .digital-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .seven-segment {
+            position: relative;
+            width: 60px;
+            height: 100px;
+            background: #1a1a2e;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .seven-segment::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            right: 5px;
+            height: 10px;
+            background: #1a1a2e;
+            border-radius: 5px;
+        }
+        
+        .segment {
+            position: absolute;
+            background: #ff4757;
+            border-radius: 5px;
+            transition: opacity 0.1s;
+        }
+        
+        /* Segments a-g */
+        .segment-a { top: 10px; left: 10px; right: 10px; height: 10px; }
+        .segment-b { top: 15px; right: 10px; width: 10px; height: 35px; }
+        .segment-c { bottom: 15px; right: 10px; width: 10px; height: 35px; }
+        .segment-d { bottom: 10px; left: 10px; right: 10px; height: 10px; }
+        .segment-e { bottom: 15px; left: 10px; width: 10px; height: 35px; }
+        .segment-f { top: 15px; left: 10px; width: 10px; height: 35px; }
+        .segment-g { top: 50%; left: 50%; transform: translate(-50%, -50%); width: 10px; height: 10px; border-radius: 50%; }
+        
+        .segment.off {
+            opacity: 0.15;
+            background: #333;
+        }
+        
+        .separator {
+            font-size: 3rem;
+            color: #ff4757;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 71, 87, 0.7);
+            margin: 0 5px;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .digit-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .label {
+            font-size: 0.9rem;
+            color: #888;
+            margin: 0 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
         }
         
         .countdown-hidden {
@@ -60,6 +136,7 @@
             cursor: pointer;
             transition: all 0.3s ease;
             box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+            margin: 0 10px;
         }
         
         button:hover {
@@ -81,7 +158,6 @@
         
         .stop-button {
             background: #ff4757;
-            margin-left: 15px;
         }
         
         .stop-button:hover {
@@ -101,14 +177,46 @@
         .error {
             color: #ff4757;
         }
+        
+        /* Animation de clignotement pour les deux-points */
+        .blink-dots {
+            animation: blink 1s infinite;
+        }
     </style>
 </head>
 <body>
     <h1>⏳ Compte à rebours</h1>
     <p class="target-date">Jusqu'au {{ date_cible }}</p>
     
-    <div class="countdown-display countdown-hidden" id="countdown">
-        00 jours, 00h 00m 00s
+    <div class="digital-display-container countdown-hidden" id="countdown">
+        <!-- Jours -->
+        <div class="digit-group">
+            <div class="seven-segment" id="day1"></div>
+            <div class="seven-segment" id="day2"></div>
+            <div class="seven-segment" id="day3"></div>
+            <span class="label">Jours</span>
+        </div>
+        
+        <!-- Heures -->
+        <div class="digit-group">
+            <div class="seven-segment" id="hour1"></div>
+            <div class="seven-segment" id="hour2"></div>
+            <span class="label">Heures</span>
+        </div>
+        
+        <!-- Minutes -->
+        <div class="digit-group">
+            <div class="seven-segment" id="min1"></div>
+            <div class="seven-segment" id="min2"></div>
+            <span class="label">Minutes</span>
+        </div>
+        
+        <!-- Secondes -->
+        <div class="digit-group">
+            <div class="seven-segment" id="sec1"></div>
+            <div class="seven-segment" id="sec2"></div>
+            <span class="label">Secondes</span>
+        </div>
     </div>
     
     <div class="controls">
@@ -132,10 +240,52 @@
         const stopBtn = document.getElementById('stopBtn');
         const messageEl = document.getElementById('message');
         
-        // Fonction pour formater le temps restant
-        function formatTimeRemaining(milliseconds) {
+        // Définition des segments pour chaque chiffre (0-9)
+        const digitSegments = {
+            '0': ['a', 'b', 'c', 'd', 'e', 'f'],
+            '1': ['b', 'c'],
+            '2': ['a', 'b', 'g', 'e', 'd'],
+            '3': ['a', 'b', 'g', 'c', 'd'],
+            '4': ['f', 'g', 'b', 'c'],
+            '5': ['a', 'f', 'g', 'c', 'd'],
+            '6': ['a', 'f', 'g', 'c', 'd', 'e'],
+            '7': ['a', 'b', 'c'],
+            '8': ['a', 'b', 'c', 'd', 'e', 'f', 'g'],
+            '9': ['a', 'b', 'c', 'd', 'f', 'g']
+        };
+        
+        // Fonction pour allumer/éteindre les segments d'un chiffre
+        function setDigit(elementId, digit) {
+            const digitEl = document.getElementById(elementId);
+            const segments = digitSegments[digit] || [];
+            
+            // Éteindre tous les segments
+            const allSegments = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+            allSegments.forEach(seg => {
+                const segmentEl = digitEl.querySelector(`.segment-${seg}`);
+                if (segmentEl) segmentEl.classList.add('off');
+            });
+            
+            // Allumer les segments nécessaires
+            segments.forEach(seg => {
+                let segmentEl = digitEl.querySelector(`.segment-${seg}`);
+                if (!segmentEl) {
+                    segmentEl = document.createElement('div');
+                    segmentEl.className = `segment segment-${seg}`;
+                    digitEl.appendChild(segmentEl);
+                }
+                segmentEl.classList.remove('off');
+            });
+        }
+        
+        // Fonction pour formater le temps et afficher sur les digits
+        function displayTimeOnSegments(milliseconds) {
             if (milliseconds <= 0) {
-                return "⏰ C'est l'heure !";
+                // Afficher "0000" ou un message
+                ['day1', 'day2', 'day3', 'hour1', 'hour2', 'min1', 'min2', 'sec1', 'sec2'].forEach(id => {
+                    setDigit(id, '0');
+                });
+                return;
             }
             
             const seconds = Math.floor(milliseconds / 1000);
@@ -144,7 +294,40 @@
             const minutes = Math.floor((seconds % (60 * 60)) / 60);
             const secs = seconds % 60;
             
-            return `${days} jours, ${hours.toString().padStart(2, '0')}h ${minutes.toString().padStart(2, '0')}m ${secs.toString().padStart(2, '0')}s`;
+            // Formater chaque valeur sur 2 ou 3 chiffres
+            const daysStr = days.toString().padStart(3, '0');
+            const hoursStr = hours.toString().padStart(2, '0');
+            const minutesStr = minutes.toString().padStart(2, '0');
+            const secondsStr = secs.toString().padStart(2, '0');
+            
+            // Afficher chaque chiffre
+            setDigit('day1', daysStr[0]);
+            setDigit('day2', daysStr[1]);
+            setDigit('day3', daysStr[2]);
+            
+            setDigit('hour1', hoursStr[0]);
+            setDigit('hour2', hoursStr[1]);
+            
+            setDigit('min1', minutesStr[0]);
+            setDigit('min2', minutesStr[1]);
+            
+            setDigit('sec1', secondsStr[0]);
+            setDigit('sec2', secondsStr[1]);
+        }
+        
+        // Fonction pour initialiser les digits
+        function initDigits() {
+            ['day1', 'day2', 'day3', 'hour1', 'hour2', 'min1', 'min2', 'sec1', 'sec2'].forEach(id => {
+                const digitEl = document.getElementById(id);
+                digitEl.innerHTML = '';
+                // Créer tous les segments
+                ['a', 'b', 'c', 'd', 'e', 'f', 'g'].forEach(seg => {
+                    const segmentEl = document.createElement('div');
+                    segmentEl.className = `segment segment-${seg} off`;
+                    digitEl.appendChild(segmentEl);
+                });
+                setDigit(id, '0');
+            });
         }
         
         // Fonction pour mettre à jour le compte à rebours
@@ -152,12 +335,12 @@
             const now = new Date();
             const timeRemaining = targetDate - now;
             
-            countdownDisplay.textContent = formatTimeRemaining(timeRemaining);
+            displayTimeOnSegments(timeRemaining);
             
             // Si le compte à rebours est terminé
             if (timeRemaining <= 0) {
                 stopCountdown();
-                messageEl.textContent = "Le compte à rebours est terminé !";
+                messageEl.textContent = "⏰ C'est l'heure ! Le compte à rebours est terminé.";
                 messageEl.className = "message success";
             }
         }
@@ -172,6 +355,9 @@
             countdownDisplay.classList.remove('countdown-hidden');
             messageEl.textContent = "";
             messageEl.className = "message";
+            
+            // Initialiser les digits
+            initDigits();
             
             // Mettre à jour immédiatement
             updateCountdown();
@@ -202,8 +388,9 @@
         window.addEventListener('load', function() {
             const now = new Date();
             if (targetDate <= now) {
-                countdownDisplay.textContent = "⏰ C'est l'heure !";
                 countdownDisplay.classList.remove('countdown-hidden');
+                initDigits();
+                displayTimeOnSegments(0);
                 startBtn.disabled = true;
                 messageEl.textContent = "La date cible est déjà passée.";
                 messageEl.className = "message error";
