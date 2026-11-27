@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autorisation d'utilisation d'image – Personne majeure</title>
+<style>
+  :root {
+    --bleu: #1a3a6b;
+    --gris: #f4f5f7;
+    --bordure: #c9ced6;
+    --erreur: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--gris);
+    color: #222;
+    margin: 0;
+    padding: 20px;
+    line-height: 1.5;
+  }
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 32px 40px;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.1);
+  }
+  h1 {
+    color: var(--bleu);
+    font-size: 1.6rem;
+    text-align: center;
+    margin-top: 0;
+    border-bottom: 3px solid var(--bleu);
+    padding-bottom: 12px;
+  }
+  h2 {
+    color: var(--bleu);
+    font-size: 1.15rem;
+    margin: 28px 0 12px;
+  }
+  .grille {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 20px;
+  }
+  .champ { display: flex; flex-direction: column; }
+  .champ.pleine { grid-column: 1 / -1; }
+  label { font-weight: bold; font-size: .9rem; margin-bottom: 4px; }
+  label .obl { color: var(--erreur); }
+  input[type="text"], input[type="date"], input[type="tel"], input[type="email"] {
+    padding: 9px 10px;
+    border: 1px solid var(--bordure);
+    border-radius: 4px;
+    font-size: 1rem;
+  }
+  input:focus { outline: 2px solid var(--bleu); border-color: var(--bleu); }
+  .texte-legal {
+    background: var(--gris);
+    border-left: 4px solid var(--bleu);
+    padding: 14px 18px;
+    font-size: .92rem;
+    text-align: justify;
+  }
+  .texte-legal p { margin: 0 0 12px; }
+  .texte-legal p:last-child { margin-bottom: 0; }
+  .consentement {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-top: 16px;
+    padding: 12px;
+    border: 1px solid var(--bordure);
+    border-radius: 4px;
+  }
+  .consentement input { margin-top: 4px; width: 18px; height: 18px; flex-shrink: 0; }
+  .consentement label { font-weight: normal; margin: 0; font-size: .95rem; }
+  .signature-zone { margin-top: 10px; }
+  canvas {
+    border: 1px dashed #888;
+    border-radius: 4px;
+    background: #fff;
+    width: 100%;
+    max-width: 500px;
+    height: 160px;
+    touch-action: none;
+    cursor: crosshair;
+    display: block;
+  }
+  .boutons { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+  button {
+    padding: 10px 22px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .btn-primaire { background: var(--bleu); color: #fff; }
+  .btn-primaire:hover { background: #12284b; }
+  .btn-secondaire { background: #e1e4e9; color: #222; }
+  .btn-secondaire:hover { background: #d0d4db; }
+  .message-erreur {
+    color: var(--erreur);
+    font-size: .9rem;
+    margin-top: 10px;
+    display: none;
+  }
+  .small { font-size: .8rem; color: #666; margin-top: 6px; }
+
+  @media (max-width: 640px) {
+    .page { padding: 20px; }
+    .grille { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .page { box-shadow: none; padding: 0; max-width: 100%; }
+    .boutons, .btn-effacer, .small, .message-erreur { display: none !important; }
+    input { border: none; border-bottom: 1px solid #999; border-radius: 0; padding: 2px 0; }
+    canvas { border: 1px solid #999; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Autorisation d'utilisation de l'image<br>d'une personne majeure</h1>
+
+  <form id="formulaire" novalidate>
+
+    <h2>1. Informations sur la prise de vue</h2>
+    <div class="grille">
+      <div class="champ">
+        <label for="lieu">Lieu du tournage / de la prise de vue <span class="obl">*</span></label>
+        <input type="text" id="lieu" required>
+      </div>
+      <div class="champ">
+        <label for="dateTournage">Date <span class="obl">*</span></label>
+        <input type="date" id="dateTournage" required>
+      </div>
+      <div class="champ pleine">
+        <label for="photographe">Nom du photographe / vidéaste <span class="obl">*</span></label>
+        <input type="text" id="photographe" required>
+      </div>
+    </div>
+
+    <h2>2. Personne photographiée ou filmée</h2>
+    <div class="grille">
+      <div class="champ">
+        <label for="prenom">Prénom <span class="obl">*</span></label>
+        <input type="text" id="prenom" autocomplete="given-name" required>
+      </div>
+      <div class="champ">
+        <label for="nom">Nom <span class="obl">*</span></label>
+        <input type="text" id="nom" autocomplete="family-name" required>
+      </div>
+      <div class="champ">
+        <label for="naissance">Date de naissance <span class="obl">*</span></label>
+        <input type="date" id="naissance" autocomplete="bday" required>
+      </div>
+      <div class="champ">
+        <label for="telephone">Téléphone <span class="obl">*</span></label>
+        <input type="tel" id="telephone" autocomplete="tel" required>
+      </div>
+      <div class="champ pleine">
+        <label for="adresse">Adresse postale complète <span class="obl">*</span></label>
+        <input type="text" id="adresse" autocomplete="street-address" required>
+      </div>
+      <div class="champ pleine">
+        <label for="email">Adresse e-mail <span class="obl">*</span></label>
+        <input type="email" id="email" autocomplete="email" required>
+      </div>
+    </div>
+
+    <h2>3. Autorisation</h2>
+    <div class="texte-legal">
+      <p>Conformément à l’article 9 du Code Civil concernant le respect de la vie privée, la Région Grand Est a l’honneur de solliciter de votre part l’autorisation de reproduire, d’adapter et de diffuser, à titre gracieux, cette image / ces images / vidéo(s) à des fins non-commerciales, pour une durée de dix ans à compter de la date de signature de la présente autorisation, quels que soient le support de communication (support papier et/ou numérique) et la zone de diffusion géographique, et ce afin de promouvoir la Région Grand Est. Cette autorisation concerne aussi les demandes formulées auprès de la Région par la presse, pour la promotion des activités de la Région.</p>
+      <p>L’utilisation de votre image constitue un traitement de données personnelles au sens du règlement européen sur la protection des données (RGPD) dont la base légale est votre consentement (cette autorisation implique votre consentement à l’utilisation de votre image en tant que donnée personnelle). Vous pouvez accéder et obtenir copie des données vous concernant, vous opposer au traitement de ces données, les faire rectifier ou les faire effacer. Vous disposez également d'un droit à la limitation du traitement de vos données.</p>
+      <p>Pour en savoir plus sur le traitement des données personnelles, vous pouvez consulter ce lien : <a href="https://www.grandest.fr/donnees-personnelles/" target="_blank" rel="noopener">www.grandest.fr/donnees-personnelles/</a></p>
+      <p>La Région Grand Est s’engage à respecter votre souhait, envoyé à <a href="mailto:mediatheque@grandest.fr">mediatheque@grandest.fr</a>, de retirer votre autorisation à tout moment, pour quelque raison que ce soit et sans apporter de justification à la Région Grand Est pour tous les reportages visés par votre demande.</p>
+    </div>
+
+    <div class="consentement">
+      <input type="checkbox" id="consentement" required>
+      <label for="consentement">
+        Je soussigné(e) <strong id="nomRecap">…</strong>, certifie être majeur(e) et avoir lu et compris le texte ci-dessus. <strong>J'autorise</strong> la Région Grand Est à utiliser mon image dans les conditions décrites. <span class="obl" style="color:var(--erreur)">*</span>
+      </label>
+    </div>
+
+    <h2>4. Signature</h2>
+    <div class="signature-zone">
+      <canvas id="signature" width="500" height="160"></canvas>
+      <p class="small">Signez dans le cadre ci-dessus (souris ou doigt).</p>
+      <button type="button" class="btn-secondaire btn-effacer" id="effacerSignature">Effacer la signature</button>
+    </div>
+
+    <div class="champ" style="margin-top:20px; max-width:260px;">
+      <label for="dateSignature">Date de signature</label>
+      <input type="date" id="dateSignature" required>
+    </div>
+
+    <p class="message-erreur" id="erreur"></p>
+
+    <div class="boutons">
+      <button type="submit" class="btn-primaire">Valider et imprimer / enregistrer en PDF</button>
+      <button type="reset" class="btn-secondaire" id="reinit">Réinitialiser</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  // ---- Dates par défaut ----
+  const aujourdhui = new Date().toISOString().split('T')[0];
+  document.getElementById('dateSignature').value = aujourdhui;
+  document.getElementById('dateTournage').value = aujourdhui;
+  document.getElementById('naissance').max = aujourdhui;
+
+  // ---- Récap du nom dans la case de consentement ----
+  const prenom = document.getElementById('prenom');
+  const nom = document.getElementById('nom');
+  const nomRecap = document.getElementById('nomRecap');
+  function majNom() {
+    const t = (prenom.value + ' ' + nom.value).trim();
+    nomRecap.textContent = t || '…';
+  }
+  prenom.addEventListener('input', majNom);
+  nom.addEventListener('input', majNom);
+
+  // ---- Signature manuscrite ----
+  const canvas = document.getElementById('signature');
+  const ctx = canvas.getContext('2d');
+  let dessine = false;
+  let aSigne = false;
+
+  function ajusterCanvas() {
+    const ratio = window.devicePixelRatio || 1;
+    const largeur = canvas.clientWidth;
+    const hauteur = canvas.clientHeight;
+    canvas.width = largeur * ratio;
+    canvas.height = hauteur * ratio;
+    ctx.scale(ratio, ratio);
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#000';
+    aSigne = false;
+  }
+  ajusterCanvas();
+
+  function position(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  canvas.addEventListener('pointerdown', e => {
+    dessine = true;
+    const p = position(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dessine) return;
+    const p = position(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    aSigne = true;
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev =>
+    canvas.addEventListener(ev, () => { dessine = false; })
+  );
+
+  function effacerSignature() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    aSigne = false;
+  }
+  document.getElementById('effacerSignature').addEventListener('click', effacerSignature);
+  document.getElementById('reinit').addEventListener('click', () => {
+    setTimeout(() => {
+      effacerSignature();
+      majNom();
+      document.getElementById('dateSignature').value = aujourdhui;
+      document.getElementById('erreur').style.display = 'none';
+    }, 0);
+  });
+
+  // ---- Validation ----
+  function majeur(dateNaissance) {
+    const n = new Date(dateNaissance);
+    const limite = new Date();
+    limite.setFullYear(limite.getFullYear() - 18);
+    return n <= limite;
+  }
+
+  document.getElementById('formulaire').addEventListener('submit', e => {
+    e.preventDefault();
+    const erreur = document.getElementById('erreur');
+    const form = e.target;
+
+    const champs = form.querySelectorAll('input[required]:not([type="checkbox"])');
+    for (const c of champs) {
+      if (!c.value.trim()) {
+        erreur.textContent = 'Merci de renseigner tous les champs obligatoires (*).';
+        erreur.style.display = 'block';
+        c.focus();
+        return;
+      }
+    }
+    if (!/^\S+@\S+\.\S+$/.test(document.getElementById('email').value)) {
+      erreur.textContent = "L'adresse e-mail n'est pas valide.";
+      erreur.style.display = 'block';
+      return;
+    }
+    if (!majeur(document.getElementById('naissance').value)) {
+      erreur.textContent = "Ce formulaire est réservé aux personnes majeures (18 ans révolus).";
+      erreur.style.display = 'block';
+      return;
+    }
+    if (!document.getElementById('consentement').checked) {
+      erreur.textContent = "Vous devez cocher la case de consentement pour valider l'autorisation.";
+      erreur.style.display = 'block';
+      return;
+    }
+    if (!aSigne) {
+      erreur.textContent = "Merci de signer dans le cadre prévu.";
+      erreur.style.display = 'block';
+      return;
+    }
+
+    erreur.style.display = 'none';
+    window.print();
+  });
+</script>
+</body>
+</html>
